@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ANDY — Photography &amp; Film</title>
-  <meta name="description" content="ANDY — Espacio visual flotante de fotografía y cine por Andres Diaz." />
+  <meta name="description" content="ANDY — Espacio visual creativo de fotografía y cine por Andres Diaz." />
   <meta name="theme-color" content="#ffffff" />
 
   <meta property="og:type" content="website" />
@@ -269,8 +269,7 @@
       border-radius: 26px;
       transform: translateX(34px);
     }
-    .portal-thumb img,
-    .portal-thumb video {
+    .portal-thumb img {
       display: block;
       width: 100%;
       height: 100%;
@@ -278,8 +277,7 @@
       border-radius: 26px;
       transition: transform 0.9s var(--ease), filter .6s ease;
     }
-    .portal-node:hover .portal-thumb img,
-    .portal-node:hover .portal-thumb video { transform: scale(1.045); }
+    .portal-node:hover .portal-thumb img { transform: scale(1.045); }
     .portal-foot {
       position: absolute;
       z-index: 2;
@@ -317,8 +315,7 @@
       .hero-node p { font-size: .72rem; }
       .portal-node { width: 225px; }
       .portal-thumb { width: 162px; height: 215px; transform: translateX(24px); border-radius: 22px; }
-      .portal-thumb img,
-      .portal-thumb video { border-radius: 22px; }
+      .portal-thumb img { border-radius: 22px; }
       .portal-foot { left: -12px; width: 112%; }
       .portal-foot strong { font-size: clamp(1.9rem, 7.2vw, 2.6rem); }
       .portal-foot span { font-size: .7rem; margin-top: 7px; }
@@ -381,6 +378,20 @@
       object-fit: cover;
       pointer-events: none;
     }
+    .film-play-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(17, 17, 17, 0.78);
+      color: #ffffff;
+      font-size: 0.64rem;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .film-node.is-playing .film-play-badge { opacity: 0; }
     .film-caption {
       margin-top: 7px;
       display: flex;
@@ -953,8 +964,7 @@
 
     function toMediaUrl(rawPath) {
       if (!rawPath) return "";
-      const parts = rawPath.split("/");
-      return parts.map(part => encodeURIComponent(part)).join("/");
+      return rawPath.split("/").map(part => encodeURIComponent(part)).join("/");
     }
 
     function attachFallback(img, fallbacks = []) {
@@ -1015,17 +1025,13 @@
         alpha: opts.zone === "home" ? 1 : 0,
         cardWidth: opts.cardWidth || 340,
         aspectRatio: 1,
-        meta: opts.meta || null,
-        targetX: opts.x || 0,
-        targetY: opts.y || 0
+        meta: opts.meta || null
       };
       nodes.push(node);
       return node;
     }
 
-    function getFocal() {
-      return 1000;
-    }
+    function getFocal() { return 1000; }
 
     const heroEl = document.createElement("div");
     heroEl.className = "hero-node";
@@ -1041,15 +1047,10 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "portal-node";
-      const randomFilm = p.id === "film" && FILMS.length
-        ? FILMS[Math.floor(Math.random() * FILMS.length)]
-        : null;
       btn.innerHTML = `
         <div class="portal-inner">
           <div class="portal-thumb">
-            ${randomFilm
-              ? `<video class="portal-preview-video" muted autoplay loop playsinline preload="metadata" aria-label="Vista previa aleatoria de ${p.label}" src="${toMediaUrl(randomFilm.src)}"></video>`
-              : `<img src="${toMediaUrl(p.img)}" alt="${p.label}" />`}
+            <img loading="eager" src="${toMediaUrl(p.img)}" alt="${p.label}" />
           </div>
           <div class="portal-foot"><strong>${p.label}</strong><span>${p.tag}</span></div>
         </div>
@@ -1090,7 +1091,6 @@
       }
     }
     layoutOverviewNodes();
-    window.addEventListener("resize", layoutOverviewNodes);
 
     const PHOTO_BASE = { x: -8000, y: -3200, z: 0 };
     const photoTitleEl = document.createElement("div");
@@ -1115,7 +1115,7 @@
       lightboxItems = items;
       const categoryName = CATEGORY_LABELS[activeCat] || activeCat;
       photoGalleryCount.textContent = `${categoryName} · ${items.length} ${items.length === 1 ? "fotografía" : "fotografías"}`;
-      photoGalleryGrid.innerHTML = "";
+      const frag = document.createDocumentFragment();
       items.forEach((item, index) => {
         const button = document.createElement("button");
         button.type = "button";
@@ -1146,8 +1146,9 @@
           }
           openPhotoLightbox(index);
         });
-        photoGalleryGrid.append(button);
+        frag.append(button);
       });
+      photoGalleryGrid.replaceChildren(frag);
     }
 
     function openCombinedPhotoMasonry(resetCategoryToAll = false) {
@@ -1269,9 +1270,7 @@
       lightboxCaption.textContent = `${item.title || "Fotografía"}${catLabel ? ` · ${catLabel}` : ""} · ${lightboxIndex + 1} / ${lightboxItems.length}`;
       photoLightbox.classList.add("show");
     }
-    function closePhotoLightbox() {
-      photoLightbox.classList.remove("show");
-    }
+    function closePhotoLightbox() { photoLightbox.classList.remove("show"); }
     function stepPhotoLightbox(direction) { openPhotoLightbox(lightboxIndex + direction); }
     document.getElementById("lightboxClose").addEventListener("click", closePhotoLightbox);
     document.getElementById("lightboxPrev").addEventListener("click", e => { e.stopPropagation(); stepPhotoLightbox(-1); });
@@ -1296,12 +1295,10 @@
           pn.rx = 0;
           return;
         }
-
         const theta = (idx / count) * Math.PI * 2 + photoOrbitAngle;
         const bx = Math.cos(theta) * radiusX;
         const bz = Math.sin(theta) * radiusZ;
         const byBase = Math.sin(theta * 2) * 38;
-
         const ry = byBase * cosT - bz * sinT;
         const rz = byBase * sinT + bz * cosT;
 
@@ -1329,7 +1326,7 @@
       card.className = "plate-node";
       const catText = CATEGORY_LABELS[item.cat] || item.cat;
       card.innerHTML = `
-        <div class="plate-frame"><img loading="lazy" src="${toMediaUrl(item.src)}" alt="${item.title}" /></div>
+        <div class="plate-frame"><img loading="lazy" decoding="async" src="${toMediaUrl(item.src)}" alt="${item.title}" /></div>
         <div class="plate-label"><strong>${item.title}</strong><span>${catText}</span></div>
       `;
       const img = card.querySelector("img");
@@ -1351,21 +1348,16 @@
         const nh = img.naturalHeight;
         if (!nw || !nh) return;
         const ratio = nw / nh;
-
-        let targetW;
-        if (ratio >= 1.25) targetW = 350;
-        else if (ratio >= 0.85) targetW = 280;
-        else targetW = Math.round(330 * ratio);
-
+        let targetW = ratio >= 1.25 ? 350 : ratio >= 0.85 ? 280 : Math.round(330 * ratio);
         targetW = Math.max(200, Math.min(375, targetW));
         card.style.width = targetW + "px";
         node.cardWidth = targetW;
         node.aspectRatio = ratio;
-        updatePhotoOrbitPositions(false);
+        if (currentZone === "fotografia") updatePhotoOrbitPositions(false);
       };
 
       if (img.complete && img.naturalWidth) applyNaturalPhotoSize();
-      else img.addEventListener("load", applyNaturalPhotoSize);
+      else img.addEventListener("load", applyNaturalPhotoSize, { once: true });
 
       card.addEventListener("click", e => {
         e.stopPropagation();
@@ -1377,12 +1369,10 @@
       photoNodes.push(node);
     });
 
-    updatePhotoOrbitPositions(true);
-
     const FILM_BASE = { x: 8000, y: -3200, z: 0 };
     const filmTitleEl = document.createElement("div");
     filmTitleEl.className = "cluster-title";
-    filmTitleEl.innerHTML = `<h2>Film <em>Sphere</em></h2><span>Arrastra en cualquier dirección · Pulsa un video para acercar y reproducir</span>`;
+    filmTitleEl.innerHTML = `<h2>Film <em>Sphere</em></h2><span>Arrastra para girar · Pulsa un video para reproducir</span>`;
     const filmTitleNode = registerNode(filmTitleEl, { zone: "film", x: FILM_BASE.x, y: FILM_BASE.y, z: 0, bobAmp: 4 });
 
     const filmNodes = [];
@@ -1390,10 +1380,9 @@
     let sphereTargetYaw = 0;
     let spherePitch = 0.22;
     let sphereTargetPitch = 0.22;
-
     const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
-    function updateFilmOrbitPositions(timeSec = 0) {
+    function updateFilmOrbitPositions() {
       const count = filmNodes.length || 1;
       const radius = window.innerWidth < 760 ? 580 : 880;
       const cosP = Math.cos(spherePitch);
@@ -1410,29 +1399,24 @@
           fn.rx = 0;
           return;
         }
-
         const yNorm = 1 - (i / Math.max(1, count - 1)) * 2;
         const rAtY = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
-        const theta = GOLDEN_ANGLE * i + timeSec * 0.035;
+        const theta = GOLDEN_ANGLE * i;
 
-        let bx = Math.cos(theta) * rAtY * radius;
-        let by = yNorm * radius * 0.92;
-        let bz = Math.sin(theta) * rAtY * radius;
+        const bx = Math.cos(theta) * rAtY * radius;
+        const by = yNorm * radius * 0.92;
+        const bz = Math.sin(theta) * rAtY * radius;
 
         const rx1 = bx * cosY - bz * sinY;
         const rz1 = bx * sinY + bz * cosY;
-
         const ry2 = by * cosP - rz1 * sinP;
         const rz2 = by * sinP + rz1 * cosP;
 
         fn.x = FILM_BASE.x + rx1;
         fn.y = FILM_BASE.y + ry2;
         fn.z = FILM_BASE.z + rz2;
-
-        const normX = rx1 / radius;
-        const normY = ry2 / radius;
-        fn.ry = normX * 22;
-        fn.rx = -normY * 18;
+        fn.ry = (bx / radius) * 22;
+        fn.rx = -(ry2 / radius) * 18;
       });
     }
 
@@ -1442,6 +1426,7 @@
       card.innerHTML = `
         <div class="film-frame">
           <video muted loop playsinline preload="metadata" src="${toMediaUrl(f.src)}"></video>
+          <span class="film-play-badge">▶ Play</span>
         </div>
         <div class="film-caption"><strong>${f.title}</strong><span>${f.cat}</span></div>
       `;
@@ -1466,18 +1451,13 @@
         const vh = video.videoHeight;
         if (!vw || !vh) return;
         const ratio = vw / vh;
-
-        let targetW;
-        if (ratio >= 1.25) targetW = 250;
-        else if (ratio >= 0.85) targetW = 205;
-        else targetW = Math.round(230 * ratio);
-
+        let targetW = ratio >= 1.25 ? 250 : ratio >= 0.85 ? 205 : Math.round(230 * ratio);
         targetW = Math.max(145, Math.min(275, targetW));
         card.style.width = targetW + "px";
         frame.style.aspectRatio = `${vw} / ${vh}`;
         node.cardWidth = targetW;
         node.aspectRatio = ratio;
-        updateFilmOrbitPositions();
+        if (currentZone === "film") updateFilmOrbitPositions();
       };
 
       if (video.readyState >= 1 && video.videoWidth) applyNaturalRatio();
@@ -1492,20 +1472,20 @@
       filmNodes.push(node);
     });
 
-    updateFilmOrbitPositions(0);
+    updateFilmOrbitPositions();
 
     const ABOUT_BASE = { x: 0, y: 4200, z: 0 };
     const aboutEl = document.createElement("div");
     aboutEl.className = "about-node";
     aboutEl.innerHTML = `
-      <div class="about-photo"><img src="${toMediaUrl("fotos/nora y andy bts.jpg")}" alt="Andres Diaz — Behind the scenes" /></div>
+      <div class="about-photo"><img loading="lazy" src="${toMediaUrl("fotos/nora y andy bts.jpg")}" alt="Andres Diaz — Creativo visual y director" /></div>
       <div class="about-body">
-        <div class="about-eyebrow">Studio &amp; Visual Direction</div>
+        <div class="about-eyebrow">Creative Direction · Photography &amp; Film</div>
         <h2>Andres <em>Diaz</em></h2>
-        <p>Dirección visual, fotografía editorial y producción audiovisual centrada en la luz natural, el ritmo narrativo y el detalle en cada plano.</p>
+        <p>Creativo visual enfocado en dirección de arte, fotografía editorial y film. Cada proyecto busca ideas frescas, luz natural y narrativa con carácter propio.</p>
         <div class="about-disciplines">
-          <span class="about-pill">Dirección Fotográfica</span>
-          <span class="about-pill">Retrato &amp; Moda</span>
+          <span class="about-pill">Dirección Creativa</span>
+          <span class="about-pill">Fotografía</span>
           <span class="about-pill">Film &amp; Edición</span>
         </div>
         <div class="about-stats">
@@ -1535,6 +1515,20 @@
     let activeGroupIdx = 0;
     let isVideoFocus = false;
 
+    function syncVideoPlayback() {
+      filmNodes.forEach(fn => {
+        const v = fn.el.querySelector("video");
+        const isClickedFocus = currentZone === "film" && focusedNode === fn;
+        fn.el.classList.toggle("is-playing", isClickedFocus);
+        if (isClickedFocus) {
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+          v.muted = true;
+        }
+      });
+    }
+
     function updateNavState(zone) {
       navButtons.forEach(b => b.classList.toggle("active", b.dataset.zoom === zone));
       zoomOutBtn.classList.toggle("show", !!focusedNode || (zone === "fotografia" && !focusedNode));
@@ -1545,21 +1539,7 @@
       }
       photoFiltersEl.classList.toggle("show", zone === "fotografia" && !focusedNode);
       controlsBar.classList.toggle("show", !!focusedNode || zone === "film");
-
-      filmNodes.forEach((fn, idx) => {
-        const v = fn.el.querySelector("video");
-        const isFocused = focusedNode === fn;
-        const isOrbitPreview = zone === "film" && !focusedNode && idx < 6;
-        if (isFocused) {
-          v.play().catch(() => {});
-        } else if (isOrbitPreview) {
-          v.muted = true;
-          v.play().catch(() => {});
-        } else {
-          v.pause();
-          v.muted = true;
-        }
-      });
+      syncVideoPlayback();
     }
 
     function zoomToZone(zone) {
@@ -1707,11 +1687,8 @@
 
     function stepZoomOut() {
       if (!focusedNode && currentZone === "fotografia") {
-        if (photoMasonry) {
-          exitPhotoGalleryToSpace();
-        } else {
-          openCombinedPhotoMasonry(false);
-        }
+        if (photoMasonry) exitPhotoGalleryToSpace();
+        else openCombinedPhotoMasonry(false);
         return;
       }
       if (focusedNode) {
@@ -1740,12 +1717,8 @@
         activePhotoIdx = 0;
         photoTargetAngle = 0;
 
-        if (focusedNode && !isVideoFocus) {
-          focusedNode = null;
-        }
-        if (currentZone !== "fotografia") {
-          currentZone = "fotografia";
-        }
+        if (focusedNode && !isVideoFocus) focusedNode = null;
+        if (currentZone !== "fotografia") currentZone = "fotografia";
 
         photoNodes.forEach(n => {
           n.visible = photoFilter === "all" || n.meta.cat === photoFilter;
@@ -1802,7 +1775,6 @@
 
       if (currentZone === "fotografia" && !photoMasonry && dy > 65 && Math.abs(dy) > Math.abs(dx) * 1.35) {
         openCombinedPhotoMasonry(false);
-        return;
       }
     });
 
@@ -1851,19 +1823,25 @@
       }
     });
 
+    window.addEventListener("resize", () => {
+      layoutOverviewNodes();
+      if (currentZone === "fotografia" && !photoMasonry) updatePhotoOrbitPositions(false);
+      if (currentZone === "film") updateFilmOrbitPositions();
+    }, { passive: true });
+
     function initThreeSpace() {
       if (!window.THREE) return null;
       const canvas = document.getElementById("space-webgl");
       let renderer;
-      try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); }
+      try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" }); }
       catch { return null; }
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 200);
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
-      const count = 110;
+      const count = 75;
       const pos = new Float32Array(count * 3);
       for (let i = 0; i < count; i++) {
         pos[i * 3] = (Math.random() - 0.5) * 90;
@@ -1879,7 +1857,7 @@
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
-      });
+      }, { passive: true });
 
       return { renderer, scene, camera, dust };
     }
@@ -1892,26 +1870,21 @@
       const focal = getFocal();
 
       if (currentZone === "fotografia" && !photoMasonry) {
-        if (!isDragging && !focusedNode) {
-          photoTargetAngle += 0.002;
-        }
+        if (!isDragging && !focusedNode) photoTargetAngle += 0.002;
+        const deltaAngle = Math.abs(photoTargetAngle - photoOrbitAngle);
         photoOrbitAngle += (photoTargetAngle - photoOrbitAngle) * 0.09;
-        updatePhotoOrbitPositions(false);
-        if (photoTitleNode) {
-          photoTitleNode.el.style.opacity = focusedNode ? "0.14" : "1";
-        }
+        if (deltaAngle > 0.0001 || isDragging) updatePhotoOrbitPositions(false);
+        if (photoTitleNode) photoTitleNode.el.style.opacity = focusedNode ? "0.14" : "1";
       }
 
       if (currentZone === "film") {
-        if (!isDragging && !focusedNode) {
-          sphereTargetYaw += 0.0022;
-        }
+        if (!isDragging && !focusedNode) sphereTargetYaw += 0.0022;
+        const deltaYaw = Math.abs(sphereTargetYaw - sphereYaw);
+        const deltaPitch = Math.abs(sphereTargetPitch - spherePitch);
         sphereYaw += (sphereTargetYaw - sphereYaw) * 0.09;
         spherePitch += (sphereTargetPitch - spherePitch) * 0.09;
-        updateFilmOrbitPositions(t);
-        if (filmTitleNode) {
-          filmTitleNode.el.style.opacity = focusedNode ? "0.14" : "1";
-        }
+        if (deltaYaw > 0.0001 || deltaPitch > 0.0001 || isDragging) updateFilmOrbitPositions();
+        if (filmTitleNode) filmTitleNode.el.style.opacity = focusedNode ? "0.14" : "1";
       }
 
       const px = pointerX * (focusedNode ? 18 : 50);
@@ -1923,17 +1896,15 @@
       const barBob = Math.sin(t * 1.4) * 3.5;
       floatingNav.style.transform = `translate3d(${-pointerX * 5}px, ${barBob - pointerY * 3.5}px, 0) rotateY(${pointerX * 3}deg) rotateX(${-pointerY * 2}deg)`;
 
-      nodes.forEach(n => {
-        const isFocusedFilm = focusedNode && n === focusedNode && n.zone === "film";
-        const isFocusedPhoto = focusedNode && n === focusedNode && n.zone === "fotografia";
-        const bobY = (isFocusedFilm || isFocusedPhoto) ? 0 : Math.sin(t * n.bobSpeed + n.phase) * n.bobAmp;
-        const bobX = (isFocusedFilm || isFocusedPhoto) ? 0 : Math.cos(t * n.bobSpeed * 0.7 + n.phase) * (n.bobAmp * 0.4);
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const isFocusedMedia = focusedNode && n === focusedNode && (n.zone === "film" || n.zone === "fotografia");
+        const bobY = isFocusedMedia ? 0 : Math.sin(t * n.bobSpeed + n.phase) * n.bobAmp;
+        const bobX = isFocusedMedia ? 0 : Math.cos(t * n.bobSpeed * 0.7 + n.phase) * (n.bobAmp * 0.4);
         const depth = Math.max(150, cam.z - n.z);
 
         let targetAlpha = 1;
-        if (!n.visible || depth < 140 || depth > 5200) {
-          targetAlpha = 0;
-        } else if (n.zone !== currentZone) {
+        if (!n.visible || depth < 140 || depth > 5200 || n.zone !== currentZone) {
           targetAlpha = 0;
         } else if (n.zone === "fotografia" && photoMasonry && n.meta) {
           targetAlpha = 0;
@@ -1948,7 +1919,7 @@
         if (n.alpha < 0.01) {
           n.el.style.opacity = "0";
           n.el.style.pointerEvents = "none";
-          return;
+          continue;
         }
 
         const persp = focal / depth;
@@ -1980,11 +1951,11 @@
           n.el.style.right = "auto";
           n.el.style.top = `${Math.round(y)}px`;
           n.el.style.margin = "0";
-          n.el.style.transform = `translate3d(-50%, calc(-50% + ${((bobY * 0.12)).toFixed(1)}px), 0)`;
+          n.el.style.transform = `translate3d(-50%, calc(-50% + ${(bobY * 0.12).toFixed(1)}px), 0)`;
         } else {
           n.el.style.transform = `translate3d(calc(-50% + ${sx.toFixed(1)}px), calc(-50% + ${sy.toFixed(1)}px), 0) scale(${persp.toFixed(4)}) rotateY(${tiltY.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg)`;
         }
-      });
+      }
 
       if (webgl) {
         webgl.camera.position.set(cam.x * 0.01, -cam.y * 0.01, cam.z * 0.01);
