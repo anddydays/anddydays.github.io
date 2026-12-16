@@ -30,12 +30,21 @@
       --serif: "Instrument Serif", Georgia, serif;
       --sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --ui-scale: 1;
+    }
+
+    @media (max-width: 1024px) and (min-width: 761px) {
+      :root { --ui-scale: 0.88; }
+    }
+
+    @media (max-width: 760px) {
+      :root { --ui-scale: 0.68; }
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html {
-      font-size: 17.6px;
+      font-size: calc(17.6px * var(--ui-scale));
       width: 100%;
       height: 100%;
       overflow: hidden;
@@ -117,6 +126,7 @@
       font-size: 0.84rem;
       color: var(--muted);
       transition: background 0.25s, color 0.25s, transform 0.25s;
+      white-space: nowrap;
     }
     .nav-items button:hover { color: var(--ink); transform: translateY(-1px); }
     .nav-items button.active { background: var(--ink); color: #ffffff; }
@@ -171,18 +181,10 @@
       border-bottom: 1px solid var(--line);
     }
 
-    @media (max-width: 1024px) and (min-width: 761px) {
-      html { font-size: 16.4px; }
-      .nav-items button { padding: 8px 14px; font-size: 0.8rem; }
-    }
-
     @media (max-width: 760px) {
-      html { font-size: 16.4px; }
       .nav-items { display: none; }
       .burger { display: flex; }
-      .floating-nav { padding: 6px 10px 6px 16px; gap: 5px; }
-      .brand-btn { padding-right: 11px; font-size: 0.88rem; }
-      .zoom-out-pill { padding: 8px 13px; font-size: 0.74rem; }
+      .floating-nav { padding: 7px 11px 7px 18px; }
     }
 
     .space-viewport {
@@ -205,7 +207,7 @@
 
     .hero-node {
       text-align: center;
-      width: min(620px, 56vw);
+      width: min(620px, 64vw);
       pointer-events: none;
     }
     .hero-node h1 {
@@ -246,7 +248,7 @@
 
     .portal-node {
       position: absolute;
-      width: clamp(250px, 24vw, 370px);
+      width: clamp(235px, 24vw, 370px);
       padding: 0;
       margin: 0;
       background: transparent;
@@ -267,8 +269,8 @@
     .portal-node:hover .portal-inner { transform: translateY(-6px); }
     .portal-thumb {
       position: relative;
-      width: clamp(175px, 16vw, 255px);
-      height: clamp(220px, 21.5vw, 325px);
+      width: clamp(165px, 16vw, 255px);
+      height: clamp(210px, 21.5vw, 325px);
       overflow: hidden;
       display: flex;
       justify-content: center;
@@ -304,7 +306,7 @@
     .portal-foot strong {
       font-family: var(--serif);
       font-weight: 400;
-      font-size: clamp(2.35rem, 3.5vw, 3.6rem);
+      font-size: clamp(2.25rem, 3.5vw, 3.6rem);
       line-height: .88;
       letter-spacing: -.045em;
       white-space: nowrap;
@@ -319,23 +321,12 @@
       letter-spacing: .08em;
     }
 
-    @media (max-width: 1024px) and (min-width: 761px) {
-      .hero-node { width: min(640px, 76vw); }
-      .portal-thumb { width: 175px; height: 220px; transform: translateX(26px); }
-      .portal-foot strong { font-size: clamp(2.1rem, 3.8vw, 2.9rem); }
-    }
-
     @media (max-width: 760px) {
-      .hero-node { width: 90vw; }
-      .hero-node h1 { font-size: clamp(2.1rem, 8.2vw, 3.05rem); }
-      .hero-node p { font-size: .72rem; margin-top: 10px; }
-      .portal-node { width: 185px; }
-      .portal-thumb { width: 128px; height: 168px; transform: translateX(18px); border-radius: 20px; }
-      .portal-thumb img { border-radius: 20px; }
-      .portal-foot { left: -8px; width: 112%; }
-      .portal-foot strong { font-size: clamp(1.65rem, 6.2vw, 2.25rem); }
-      .portal-foot span { font-size: .68rem; margin-top: 5px; }
-      .cluster-title span { font-size: 0.65rem; max-width: 88vw; white-space: normal; }
+      .hero-node { width: 88vw; }
+      .portal-node { width: 220px; }
+      .portal-thumb { width: 150px; height: 192px; transform: translateX(24px); border-radius: 22px; }
+      .portal-thumb img { border-radius: 22px; }
+      .portal-foot { left: -16px; }
     }
 
     .plate-node { width: 300px; cursor: pointer; }
@@ -546,26 +537,23 @@
     .about-links a:hover { color: var(--ink); }
 
     @media (max-width: 1024px) and (min-width: 761px) {
-      .about-node { width: min(820px, 90vw); gap: 24px; padding: 26px; }
-      .about-photo img { max-height: 44vh; }
+      .about-node { width: min(820px, 90vw); gap: 26px; padding: 28px; }
+      .about-photo img { max-height: 46vh; }
     }
 
     @media (max-width: 760px) {
       .about-node {
         grid-template-columns: 1fr;
-        padding: 18px;
-        gap: 14px;
-        border-radius: 20px;
-        width: min(520px, 92vw);
-        max-height: calc(100dvh - 140px);
+        padding: 20px;
+        gap: 16px;
+        border-radius: 22px;
+        width: min(500px, 90vw);
+        max-height: calc(100dvh - 135px);
         overflow-y: auto;
       }
-      .about-photo img { aspect-ratio: 16 / 9; max-height: 20vh; }
-      .about-body h2 { font-size: clamp(2rem, 8vw, 2.7rem); margin-bottom: 8px; }
-      .about-body p { font-size: 0.84rem; line-height: 1.5; }
-      .about-stats { margin-top: 14px; padding-top: 12px; gap: 8px; }
-      .about-stat strong { font-size: 1.25rem; }
-      .about-links { margin-top: 14px; padding-top: 12px; gap: 8px 10px; font-size: 0.76rem; }
+      .about-photo img { aspect-ratio: 4 / 3; max-height: 24vh; }
+      .about-stats { margin-top: 14px; padding-top: 12px; gap: 10px; }
+      .about-links { margin-top: 14px; padding-top: 12px; gap: 8px 12px; }
     }
 
     .floating-controls {
@@ -611,12 +599,6 @@
     .ctrl-btn.primary:hover { background: #2a2a2a; }
     .ctrl-divider { width: 1px; height: 16px; background: var(--line); flex: 0 0 auto; }
 
-    @media (max-width: 760px) {
-      .ctrl-nav-btn span { display: none; }
-      .ctrl-nav-btn { width: 34px; height: 34px; padding: 0; }
-      .floating-controls { gap: 4px; padding: 6px 10px; }
-    }
-
     .floating-filters {
       position: fixed;
       bottom: max(18px, env(safe-area-inset-bottom));
@@ -656,7 +638,7 @@
 
     .photo-gallery-panel {
       position: fixed;
-      inset: 84px 0 0;
+      inset: 76px 0 0;
       z-index: 120;
       overflow-y: auto;
       overflow-x: hidden;
@@ -783,11 +765,9 @@
     .lightbox-caption { position:absolute; bottom:20px; left:20px; right:20px; color:#fff; text-align:center; font-size:.82rem; }
     .space-viewport.gallery-mode { pointer-events:none; }
     @media (max-width: 760px) {
-      .photo-gallery-panel { inset: 74px 0 0; padding: 14px 14px 104px; }
-      .gallery-top-edge-bar { font-size: 0.7rem; padding: 7px 11px; }
+      .photo-gallery-panel { inset: 66px 0 0; padding: 14px 14px 104px; }
       .photo-gallery-grid { columns: 2 140px; column-gap: 10px; }
       .photo-gallery-card { margin-bottom: 10px; border-radius: 8px; }
-      .photo-gallery-card figcaption { padding: 8px; font-size:.7rem; }
       .photo-lightbox { padding: 70px 12px 44px; }
       .photo-lightbox img { max-width: 94vw; max-height: calc(100dvh - 140px); }
       .lightbox-step.prev { left: 8px; }
@@ -1012,6 +992,13 @@
       return "desktop";
     }
 
+    function getSizeFactor() {
+      const kind = getDeviceKind();
+      if (kind === "phone") return 0.72;
+      if (kind === "tablet") return 0.88;
+      return 1;
+    }
+
     function toMediaUrl(rawPath) {
       if (!rawPath) return "";
       return rawPath.split("/").map(part => encodeURIComponent(part)).join("/");
@@ -1073,6 +1060,7 @@
         phase: opts.phase ?? Math.random() * Math.PI * 2,
         visible: true,
         alpha: opts.zone === "home" ? 1 : 0,
+        baseWidth: opts.cardWidth || 340,
         cardWidth: opts.cardWidth || 340,
         aspectRatio: 1,
         meta: opts.meta || null
@@ -1116,21 +1104,21 @@
     function layoutOverviewNodes() {
       const kind = getDeviceKind();
       if (kind === "phone") {
-        heroNode.y = -320;
+        heroNode.y = -325;
         heroNode.z = 580;
-        const sx = window.innerWidth < 400 ? 156 : 172;
+        const sx = window.innerWidth < 400 ? 158 : 176;
         const coords = [
           { x: -sx, y: 95, z: 480, ry: 5 },
           { x: sx, y: 95, z: 480, ry: -5 },
-          { x: 0, y: 445, z: 480, ry: 0 }
+          { x: 0, y: 450, z: 480, ry: 0 }
         ];
         portalNodes.forEach((n, i) => Object.assign(n, coords[i]));
       } else if (kind === "tablet") {
         heroNode.y = -95;
         heroNode.z = 1120;
-        const sx = Math.min(280, Math.max(220, window.innerWidth * 0.24));
-        const syTop = 28;
-        const syBot = 225;
+        const sx = Math.min(290, Math.max(225, window.innerWidth * 0.23));
+        const syTop = 30;
+        const syBot = 230;
         const coords = [
           { x: -sx, y: -syTop, z: 430, ry: 1 },
           { x: sx, y: -syTop, z: 430, ry: -1 },
@@ -1339,6 +1327,20 @@
     document.getElementById("lightboxNext").addEventListener("click", e => { e.stopPropagation(); stepPhotoLightbox(1); });
     photoLightbox.addEventListener("click", e => { if (e.target === photoLightbox) closePhotoLightbox(); });
 
+    function applyResponsiveNodeSizes() {
+      const f = getSizeFactor();
+      photoNodes.forEach(pn => {
+        const w = Math.round(pn.baseWidth * f);
+        pn.el.style.width = w + "px";
+        pn.cardWidth = w;
+      });
+      filmNodes.forEach(fn => {
+        const w = Math.round(fn.baseWidth * f);
+        fn.el.style.width = w + "px";
+        fn.cardWidth = w;
+      });
+    }
+
     function updatePhotoOrbitPositions(snapCam = false) {
       const kind = getDeviceKind();
       const visible = photoNodes.filter(pn => pn.visible);
@@ -1375,7 +1377,7 @@
       if (currentZone === "fotografia" && !focusedNode && !photoMasonry) {
         cam.tx = PHOTO_BASE.x;
         cam.ty = PHOTO_BASE.y + 30;
-        cam.tz = PHOTO_BASE.z + (kind === "phone" ? 2920 : kind === "tablet" ? 2740 : 2580);
+        cam.tz = PHOTO_BASE.z + (kind === "phone" ? 2850 : kind === "tablet" ? 2720 : 2580);
         if (snapCam) {
           cam.x = cam.tx;
           cam.y = cam.ty;
@@ -1413,8 +1415,10 @@
         const ratio = nw / nh;
         let targetW = ratio >= 1.25 ? 350 : ratio >= 0.85 ? 280 : Math.round(330 * ratio);
         targetW = Math.max(200, Math.min(375, targetW));
-        card.style.width = targetW + "px";
-        node.cardWidth = targetW;
+        node.baseWidth = targetW;
+        const scaledW = Math.round(targetW * getSizeFactor());
+        card.style.width = scaledW + "px";
+        node.cardWidth = scaledW;
         node.aspectRatio = ratio;
         if (currentZone === "fotografia") updatePhotoOrbitPositions(false);
       };
@@ -1448,7 +1452,7 @@
     function updateFilmOrbitPositions() {
       const kind = getDeviceKind();
       const count = filmNodes.length || 1;
-      const radius = kind === "phone" ? 630 : kind === "tablet" ? 760 : 880;
+      const radius = kind === "phone" ? 640 : kind === "tablet" ? 765 : 880;
       const cosP = Math.cos(spherePitch);
       const sinP = Math.sin(spherePitch);
       const cosY = Math.cos(sphereYaw);
@@ -1517,9 +1521,11 @@
         const ratio = vw / vh;
         let targetW = ratio >= 1.25 ? 250 : ratio >= 0.85 ? 205 : Math.round(230 * ratio);
         targetW = Math.max(145, Math.min(275, targetW));
-        card.style.width = targetW + "px";
+        node.baseWidth = targetW;
+        const scaledW = Math.round(targetW * getSizeFactor());
+        card.style.width = scaledW + "px";
         frame.style.aspectRatio = `${vw} / ${vh}`;
-        node.cardWidth = targetW;
+        node.cardWidth = scaledW;
         node.aspectRatio = ratio;
         if (currentZone === "film") updateFilmOrbitPositions();
       };
@@ -1536,6 +1542,7 @@
       filmNodes.push(node);
     });
 
+    applyResponsiveNodeSizes();
     updateFilmOrbitPositions();
 
     const ABOUT_BASE = { x: 0, y: 4200, z: 0 };
@@ -1622,14 +1629,14 @@
       }
 
       if (zone === "home") {
-        cam.tx = 0; cam.ty = 0; cam.tz = 1780 + (kind === "phone" ? 280 : kind === "tablet" ? 120 : 0);
+        cam.tx = 0; cam.ty = 0; cam.tz = 1780 + (kind === "phone" ? 260 : kind === "tablet" ? 110 : 0);
       } else if (zone === "fotografia") {
         updatePhotoOrbitPositions(false);
       } else if (zone === "film") {
         updateFilmOrbitPositions();
         cam.tx = FILM_BASE.x;
         cam.ty = FILM_BASE.y + 40;
-        cam.tz = FILM_BASE.z + (kind === "phone" ? 3300 : kind === "tablet" ? 2950 : 2720);
+        cam.tz = FILM_BASE.z + (kind === "phone" ? 3200 : kind === "tablet" ? 2920 : 2720);
         const fn = filmNodes[activeFilmIdx] || filmNodes[0];
         ctrlLabel.textContent = `${String(activeFilmIdx + 1).padStart(2, "0")} / ${String(FILMS.length).padStart(2, "0")}`;
         ctrlAudio.style.display = "inline-flex";
@@ -1637,7 +1644,7 @@
         ctrlAudioDiv.style.display = "inline-block";
         updateAudioBtn(fn);
       } else if (zone === "about") {
-        cam.tx = ABOUT_BASE.x; cam.ty = ABOUT_BASE.y; cam.tz = 920 + (kind === "phone" ? 240 : kind === "tablet" ? 110 : 0);
+        cam.tx = ABOUT_BASE.x; cam.ty = ABOUT_BASE.y; cam.tz = 920 + (kind === "phone" ? 220 : kind === "tablet" ? 100 : 0);
       }
 
       if (zone !== "film") {
@@ -1889,6 +1896,7 @@
     });
 
     window.addEventListener("resize", () => {
+      applyResponsiveNodeSizes();
       layoutOverviewNodes();
       if (currentZone === "fotografia" && !photoMasonry) updatePhotoOrbitPositions(false);
       if (currentZone === "film") updateFilmOrbitPositions();
